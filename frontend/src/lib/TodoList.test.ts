@@ -5,6 +5,8 @@ import type { Command, ServerMessage } from './types';
 const transport = vi.hoisted(() => ({
   send: vi.fn(),
   receive: null as ((message: ServerMessage) => void) | null,
+  autocomplete: null as ((response: any) => void) | null,
+  lastRequestId: '',
 }));
 
 // Keep the production component and store together; capture commands at
@@ -18,7 +20,11 @@ vi.mock('./websocket', () => ({
       return () => {};
     }
     onConnectionChange() { return () => {}; }
-    onAutocomplete() { return () => {}; }
+    onAutocomplete(handler: (response: any) => void) {
+      transport.autocomplete = handler;
+      return () => {};
+    }
+    sendAutocompleteRequest(_query: string, requestId: string) { transport.lastRequestId = requestId; }
     close() {}
   },
 }));
@@ -90,5 +96,41 @@ describe('new category form', () => {
     await fireEvent.keyDown(input, { key: 'Enter' });
     await fireEvent.blur(input);
     expect(transport.send).not.toHaveBeenCalled();
+  });
+});
+
+describe('adding an item with Enter', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    transport.send.mockClear();
+    transport.receive = null;
+  });
+
+  async function typeWithSuggestions(value: string, names: string[]) {
+    render(TodoList);
+    transport.receive!({ type: 'StateRollup', todos: [], categories: [], listTitle: 'Shopping' });
+    const input = screen.getByPlaceholderText('Lägg till en uppgift');
+    await fireEvent.input(input, { target: { value } });
+    transport.autocomplete!({
+      type: 'AutocompleteResponse',
+      requestId: transport.lastRequestId,
+      suggestions: names.map((name) => ({ name, categoryId: null })),
+    });
+    return input;
+  }
+
+  it('adds the typed text, not a non-exact best match', async () => {
+    const input = await typeWithSuggestions('mjö', ['mjölk']);
+    await waitFor(() => expect(screen.getAllByText('lk').length).toBeGreaterThan(0));
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    expect(transport.send).toHaveBeenCalledTimes(1);
+    expect(transport.send).toHaveBeenCalledWith(expect.objectContaining({ type: 'CreateTodo', name: 'mjö' }));
+  });
+
+  it('adds an explicitly selected suggestion', async () => {
+    const input = await typeWithSuggestions('mjö', ['mjölk']);
+    await fireEvent.keyDown(input, { key: 'ArrowDown' });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    expect(transport.send).toHaveBeenCalledWith(expect.objectContaining({ type: 'CreateTodo', name: 'mjölk' }));
   });
 });

@@ -188,7 +188,7 @@
       return getCategoryName(pendingCategoryId);
     }
     
-    const name = (newTodoName + inlineSuggestion).trim();
+    const name = newTodoName.trim();
     if (!name) return null;
     
     // Get the best category suggestion from autocomplete
@@ -239,7 +239,7 @@
   }
 
   function handleAddTodo() {
-    const name = (newTodoName + inlineSuggestion).trim();
+    const name = newTodoName.trim();
     if (name) {
       let categoryId = pendingCategoryId;
       
@@ -324,17 +324,9 @@
       }
     } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (inlineSuggestion) {
-          const name = newTodoName + inlineSuggestion;
-          // Use first suggestion's category (best match for our stripped query)
-          const suggestion = $autocompleteSuggestions[0];
-          store.createTodo(name, suggestion?.categoryId ?? null);
-          newTodoName = '';
-          inlineSuggestion = '';
-          pendingCategoryId = null;
-          selectedAutocompleteIndex = -1;
-          hideAutocomplete();
-        } else if (selectedAutocompleteIndex >= 0 && selectedAutocompleteIndex < suggestions.length) {
+        // Only an explicitly selected suggestion replaces the typed text;
+        // the grey inline completion is accepted with Tab/ArrowRight.
+        if (selectedAutocompleteIndex >= 0 && selectedAutocompleteIndex < suggestions.length) {
           selectSuggestion(suggestions[selectedAutocompleteIndex]);
         } else {
           handleAddTodo();
