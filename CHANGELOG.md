@@ -1,3 +1,9 @@
+## [2.6.1](https://github.com/mtandersson/foodlist/compare/v2.6.0...v2.6.1) (2026-11-29)
+
+### Bug Fixes
+
+* **frontend:** add typed text on Enter instead of best autocomplete match ([#597](https://github.com/mtandersson/foodlist/issues/597)) ([fb1e524](https://github.com/mtandersson/foodlist/commit/fb1e524ae97acc68ccceade9f6318ab50a352270)), closes [#596](https://github.com/mtandersson/foodlist/issues/596)
+
 ## [2.6.0](https://github.com/mtandersson/foodlist/compare/v2.5.0...v2.6.0) (2026-11-25)
 
 ### Features
