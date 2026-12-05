@@ -1210,6 +1210,16 @@
     }
   }
 
+  /* Reclaim only surplus space in the installed iOS app. Never raise the
+     composer above its previous position; keep the original editing layout. */
+  @supports (-webkit-touch-callout: none) {
+    @media (max-width: 768px) and (display-mode: standalone) {
+      .todo-list-container:has(.add-todo-bottom):not(:has(.add-todo-bottom input:focus)) {
+        padding-bottom: clamp(var(--spacing-xs), env(safe-area-inset-bottom, 0px), var(--spacing-lg));
+      }
+    }
+  }
+
   .header {
     display: flex;
     justify-content: space-between;
