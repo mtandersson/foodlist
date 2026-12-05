@@ -1,3 +1,9 @@
+## [2.6.2](https://github.com/mtandersson/foodlist/compare/v2.6.1...v2.6.2) (2026-12-05)
+
+### Bug Fixes
+
+* **frontend:** lower composer in standalone iOS app ([b9fe32f](https://github.com/mtandersson/foodlist/commit/b9fe32f4891c4c534bd77ad1a6902889a774379a))
+
 ## [2.6.1](https://github.com/mtandersson/foodlist/compare/v2.6.0...v2.6.1) (2026-11-29)
 
 ### Bug Fixes
