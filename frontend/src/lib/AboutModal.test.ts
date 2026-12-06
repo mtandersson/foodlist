@@ -59,6 +59,16 @@ describe("AboutModal", () => {
     expect(screen.getByText("FoodList")).toBeInTheDocument()
   })
 
+  it("only starts on-device layout measurements when explicitly requested", async () => {
+    const onMeasure = vi.fn()
+    render(AboutModal, { props: {
+      clientVersion: "2.6.2-dev", serverVersion: null, onCancel: vi.fn(), onMeasure,
+    } })
+    expect(onMeasure).not.toHaveBeenCalled()
+    await fireEvent.click(screen.getByRole("button", { name: "Mät layout" }))
+    expect(onMeasure).toHaveBeenCalledOnce()
+  })
+
   it("should close when backdrop is clicked", () => {
     const onCancel = vi.fn()
     const {container} = render(AboutModal, {

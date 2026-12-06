@@ -14,6 +14,7 @@
   import CheckboxRing from './CheckboxRing.svelte';
   import CategoryBadge from './CategoryBadge.svelte';
   import AboutModal from './AboutModal.svelte';
+  import LayoutGauge from './LayoutGauge.svelte';
   import { getStoredTheme, setTheme, type ThemeMode } from './theme';
   import type { Todo, AutocompleteSuggestion } from './types';
   import { smartSplit as smartSplitUtil, extractVoiceInput, extractAutocompleteQuery } from './voiceInputParser';
@@ -145,6 +146,7 @@
   let pendingCategoryId: string | null = $state(null);
   let menuOpen = $state(false);
   let showAboutModal = $state(false);
+  let showLayoutGauge = $state(false);
   
   // Theme state
   let currentTheme: ThemeMode = $state(getStoredTheme());
@@ -1185,7 +1187,14 @@
     clientVersion={clientVersion}
     serverVersion={$serverVersion}
     onCancel={handleAboutClose}
+    onMeasure={() => { showAboutModal = false; showLayoutGauge = true; }}
   />
+{/if}
+
+{#if showLayoutGauge}
+  {#key viewMode}
+    <LayoutGauge version={clientVersion} onClose={() => showLayoutGauge = false} />
+  {/key}
 {/if}
 
 <style>
@@ -1210,12 +1219,21 @@
     }
   }
 
-  /* Reclaim only surplus space in the installed iOS app. Never raise the
-     composer above its previous position; keep the original editing layout. */
+  /* A home-screen web app can expose a shorter 100dvh than its fixed
+     positioning area. Anchor to the actual edges it offers, not screen.height
+     (which can include OS-only pixels). Keep the original in-flow keyboard
+     layout when editing and do not alter Safari tabs or landscape. */
   @supports (-webkit-touch-callout: none) {
     @media (max-width: 768px) and (display-mode: standalone) {
       .todo-list-container:has(.add-todo-bottom):not(:has(.add-todo-bottom input:focus)) {
         padding-bottom: clamp(var(--spacing-xs), env(safe-area-inset-bottom, 0px), var(--spacing-lg));
+      }
+    }
+    @media (max-width: 768px) and (orientation: portrait) and (display-mode: standalone) {
+      .todo-list-container:has(.add-todo-bottom):not(:has(input:focus, textarea:focus, [contenteditable="true"]:focus)) {
+        position: fixed;
+        inset-block: 0;
+        height: auto;
       }
     }
   }

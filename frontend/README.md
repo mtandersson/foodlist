@@ -45,3 +45,18 @@ If you have state that's important to retain within a component, consider creati
 import { writable } from 'svelte/store'
 export default writable(0)
 ```
+
+## Checking the installed iPhone layout
+
+In the installed FoodList home-screen app, open the menu → **Om → Mät layout**.
+The pink dashed line marks the bottom of the fixed positioning area. **Glapp**
+is the distance from the lower edge of the entire add-item form to that line
+in CSS pixels, not the distance to the edge of the hardware. A band remaining
+below the line in a device screenshot is outside this measured area: do not
+try to reclaim it with a negative offset or by substituting screen.height.
+The reported client version, display mode, safe-area padding, viewport and
+focus measurements stay on the device. Tap **Avsluta mätning** to dismiss.
+
+Check portrait with the keyboard hidden, then open the input, use an
+autocomplete suggestion, and dismiss the keyboard. Repeat after rotating and
+in a Safari tab. Desktop emulation cannot verify the actual iOS system insets.

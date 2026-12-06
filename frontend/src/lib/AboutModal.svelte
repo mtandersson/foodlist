@@ -3,9 +3,10 @@
     clientVersion: string;
     serverVersion: string | null;
     onCancel: () => void;
+    onMeasure?: () => void;
   }
 
-  let { clientVersion, serverVersion, onCancel }: Props = $props();
+  let { clientVersion, serverVersion, onCancel, onMeasure }: Props = $props();
 
   function handleBackdropClick(e: MouseEvent | KeyboardEvent) {
     if (e.target === e.currentTarget) {
@@ -70,6 +71,9 @@
     </div>
     
     <div class="modal-footer">
+      {#if onMeasure}
+        <button class="close-button" onclick={onMeasure}>Mät layout</button>
+      {/if}
       <button class="close-button" onclick={onCancel}>
         Stäng
       </button>
@@ -191,6 +195,8 @@
   }
 
   .modal-footer {
+    display: flex;
+    gap: var(--spacing-sm);
     padding: var(--spacing-lg);
     border-top: 1px solid var(--surface-light);
   }
